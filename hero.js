@@ -1,5 +1,5 @@
 // The big ghost at the top. He watches the pointer, winks, and bursts into small ghosts when tapped.
-import { ghost } from './crowd.js?v=6';
+import { ghost } from './crowd.js?v=7';
 const INK = '#17193a', BAGS = ['0¢', '3¢', '1¢', '0¢', '12¢', '2¢', '0¢', '7¢', '1¢', '40¢'];
 const rnd = (i) => { const x = Math.sin(i * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x); };
 

@@ -1,6 +1,6 @@
-import * as C from './count.js?v=6';
-import { crowd, ghost, tagText } from './crowd.js?v=6';
-import { hero } from './hero.js?v=6';
+import * as C from './count.js?v=7';
+import { crowd, ghost, tagText } from './crowd.js?v=7';
+import { hero } from './hero.js?v=7';
 import { HELIUS_KEY } from './config.js';
 
 const $ = (id) => document.getElementById(id);
@@ -38,11 +38,20 @@ async function count(text, say) {
   if (!pair) throw new Problem('That coin has no live price, so there’s no way to tell what a bag is worth.');
   const symbol = (pair.baseToken.symbol || '').replace(/^\$/, '').slice(0, 14), price = +pair.priceUsd;
   const pages = []; let key = null, found = 0, seen = 0, cut = false;
+  // Older coins always use 165-byte accounts, and saying so lets the server jump straight to them.
+  const ask = { encoding: 'base64', commitment: 'confirmed', dataSlice: { offset: 64, length: 8 }, filters: [...(info.program === C.TOKEN ? [{ dataSize: 165 }] : []), { memcmp: { offset: 0, bytes: mint } }] };
+  const keep = (p) => { pages.push(p.amounts); seen += p.amounts.length; for (const a of p.amounts) if (a > 0) found++; say(found); };
   for (let i = 0; ; i++) {
-    if (seen >= MOST || i >= 150) { cut = true; break; }
-    const p = C.readPage(await rpc('getProgramAccountsV2', [info.program, { encoding: 'base64', commitment: 'confirmed', limit: PAGE, dataSlice: { offset: 64, length: 8 }, filters: [{ memcmp: { offset: 0, bytes: mint } }], ...(key ? { paginationKey: key } : {}) }]));
-    pages.push(p.amounts); seen += p.amounts.length; for (const a of p.amounts) if (a > 0) found++;
-    say(found); if (!p.next) break; key = p.next;
+    if (seen >= MOST) { cut = true; break; }
+    // Nearly empty pages mean it's crawling. Start over and ask for everyone at once.
+    if (i === 4 && seen < 2000) {
+      pages.length = 0; found = seen = 0;
+      try { keep(C.readPage({ accounts: await rpc('getProgramAccounts', [info.program, ask]) })); } catch { throw new Problem('Couldn’t read every holder of that coin, so there’s no count to show. Try again in a minute.'); }
+      break;
+    }
+    if (i >= 200) throw new Problem('Couldn’t read every holder of that coin, so there’s no count to show. Try again in a minute.');
+    const p = C.readPage(await rpc('getProgramAccountsV2', [info.program, { ...ask, limit: PAGE, ...(key ? { paginationKey: key } : {}) }]));
+    keep(p); if (!p.next) break; key = p.next;
   }
   // The biggest balances usually belong to pools and lockers. Take out the ones no person can sign for.
   let pools = [], top = null, checked = false;
