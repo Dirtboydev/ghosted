@@ -1,12 +1,12 @@
-import * as C from './count.js?v=5';
-import { crowd, ghost, tagText } from './crowd.js?v=5';
-import { hero } from './hero.js?v=5';
+import * as C from './count.js?v=6';
+import { crowd, ghost, tagText } from './crowd.js?v=6';
+import { hero } from './hero.js?v=6';
 import { HELIUS_KEY } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 const RPC = 'https://mainnet.helius-rpc.com/?api-key=' + encodeURIComponent((HELIUS_KEY || '').trim());
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, air = crowd($('crowd')), big = hero($('ghost'), still);
-const MOST = 400000, PAGE = 10000;
+const MOST = 1000000, PAGE = 10000;
 let now = null, line = 1, turn = 0;
 class Problem extends Error {}
 
@@ -34,9 +34,9 @@ async function count(text, say) {
   const [account, pairs] = await Promise.all([rpc('getAccountInfo', [mint, { encoding: 'jsonParsed' }]), get('https://api.dexscreener.com/token-pairs/v1/solana/' + mint)]);
   const info = C.readMint(account?.value);
   if (!info) throw new Problem('That address isn’t a Solana coin. It might be a wallet or a trading pair.');
-  const mine = (Array.isArray(pairs) ? pairs : []).filter((p) => p.baseToken?.address === mint && +p.priceUsd > 0).sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
-  if (!mine.length) throw new Problem('That coin has no live price, so there’s no way to tell what a bag is worth.');
-  const symbol = (mine[0].baseToken.symbol || '').replace(/^\$/, '').slice(0, 14), price = +mine[0].priceUsd;
+  const pair = C.pickPair(pairs, mint);
+  if (!pair) throw new Problem('That coin has no live price, so there’s no way to tell what a bag is worth.');
+  const symbol = (pair.baseToken.symbol || '').replace(/^\$/, '').slice(0, 14), price = +pair.priceUsd;
   const pages = []; let key = null, found = 0, seen = 0, cut = false;
   for (let i = 0; ; i++) {
     if (seen >= MOST || i >= 150) { cut = true; break; }
@@ -53,7 +53,7 @@ async function count(text, say) {
   } catch { /* still a good count, with pools left in */ }
   const people = C.census(pages, { decimals: info.decimals, price, supply: info.supply, pools, top });
   if (!people.total) throw new Problem('Nobody’s holding that one. Not even a ghost.');
-  return { mint, label: symbol ? '$' + symbol : mint.slice(0, 4) + '…' + mint.slice(-4), symbol, price, cap: mine[0].marketCap || mine[0].fdv || price * info.supply / 10 ** info.decimals, people, cut, seen, checked, at: new Date() };
+  return { mint, label: symbol ? '$' + symbol : mint.slice(0, 4) + '…' + mint.slice(-4), symbol, price, cap: pair.marketCap || pair.fdv || price * info.supply / 10 ** info.decimals, people, cut, seen, checked, at: new Date() };
 }
 
 /* ---------- a made-up coin, so the page is never empty ---------- */

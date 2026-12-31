@@ -7,17 +7,17 @@
 <meta name="description" content="Paste a Solana coin and see how many of its holders have real money in it. Every wallet counted, straight from the chain.">
 <meta property="og:title" content="How many holders are ghosts?">
 <meta property="og:description" content="Paste a Solana coin and see how many of its holders have real money in it. Free, no wallet connect.">
-<meta property="og:image" content="https://dirtboydev.github.io/ghosted/card.png?v=5">
+<meta property="og:image" content="https://dirtboydev.github.io/ghosted/card.png?v=6">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' blob: data:;connect-src https://mainnet.helius-rpc.com https://api.dexscreener.com;base-uri 'none';form-action 'none'">
 <meta name="theme-color" content="#ff4a26">
-<link rel="icon" href="icon.svg?v=5" type="image/svg+xml">
+<link rel="icon" href="icon.svg?v=6" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Hanken+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div class="hero"><canvas id="ghost" aria-hidden="true"></canvas>
-<header><img src="logo.svg?v=5" width="34" height="34" alt=""><b>Ghosted</b><a href="https://github.com/Dirtboydev/ghosted">Code</a></header>
+<header><img src="logo.svg?v=6" width="34" height="34" alt=""><b>Ghosted</b><a href="https://github.com/Dirtboydev/ghosted">Code</a></header>
   <section class="top">
     <div><h1>How many holders are ghosts?</h1><p id="what"></p></div>
     <form id="form"><label for="coin">Coin address</label>
@@ -43,13 +43,13 @@
 <section class="list" id="list" hidden><h2>Coins you’ve counted</h2><p>Most real holders first. Saved on this device only.</p>
   <table><thead><tr><th>Coin</th><th>With $1 or more</th><th>Ghosts</th><th class="wide">Holders it shows</th><th class="wide">Market cap</th></tr></thead><tbody id="rows"></tbody></table><button id="clear">Clear list</button></section>
 <footer><details><summary>How it counts, and what it can’t tell you</summary><ul>
-  <li>Ghosted reads every wallet that holds the coin straight from Solana, and prices each bag at the coin’s deepest trading pool on DEX Screener.</li>
+  <li>Ghosted reads every wallet that holds the coin straight from Solana, and prices each bag from DEX Screener, using the pool with the most real SOL or dollars in it. Fake pools with made-up prices are ignored.</li>
   <li>Pools, launch curves and lockers aren’t people, so the biggest ones are taken out. Empty wallets aren’t counted as holders.</li>
   <li>A ghost is only a wallet with less in it than the line you pick. Some are real people whose bag died, or who got an airdrop.</li>
   <li>Under 25% ghosts is mostly real, 25% and up has a few ghosts, 50% and up is haunted, and 75% and up is a ghost town. That always means under $1, and it’s the same for every coin.</li>
   <li>It can’t see who owns a wallet. One person can hold a coin in fifty wallets, and each one counts.</li>
   <li>Same-size bags are ten or more wallets holding the exact same amount. That can be an airdrop, a bundle or a holder bot. It isn’t proof of any of them.</li></ul></details>
   <p>This isn’t financial advice.</p></footer>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>

@@ -74,6 +74,17 @@ export function readBag(text) {
   const m = String(text).trim().toLowerCase().match(/^\$?\s*(\d[\d,]*\.?\d*|\.\d+)\s*([km]?)$/); if (!m) return null;
   const n = parseFloat(m[1].replace(/,/g, '')) * ({ k: 1e3, m: 1e6 }[m[2]] || 1); return n > 0 ? n : null;
 }
+// Anyone can open a pool against a worthless coin and make up a price, so only pools holding real SOL or
+// dollars are trusted, and the one with the most of it wins. The coin's own side of the pool counts for nothing.
+const HARD = new Set(['So11111111111111111111111111111111111111112', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', 'USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB']);
+export function pickPair(pairs, mint) {
+  const mine = (Array.isArray(pairs) ? pairs : []).filter((p) => p?.baseToken?.address === mint && +p.priceUsd > 0), hard = mine.filter((p) => HARD.has(p.quoteToken?.address));
+  const behind = (p) => (p.liquidity?.quote || 0) * (+p.priceUsd / +p.priceNative) || 0;
+  if (hard.length) return hard.sort((a, b) => behind(b) - behind(a) || (b.volume?.h24 || 0) - (a.volume?.h24 || 0))[0];
+  // No such pool: take the middle price, so one made-up pool can't set it.
+  return mine.sort((a, b) => a.priceUsd - b.priceUsd)[(mine.length - 1) >> 1] || null;
+}
+
 // The line people repeat. Same cut-offs for every coin.
 export const verdict = (share) => share >= 0.75 ? 'is a ghost town' : share >= 0.5 ? 'is haunted' : share >= 0.25 ? 'has a few ghosts' : 'is mostly real';
 export const whole = (n) => Math.round(n).toLocaleString('en-US');

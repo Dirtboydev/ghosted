@@ -22,7 +22,7 @@ A coin page says "10,000 holders." That counts every wallet with anything in it,
 ## How it works
 
 1. `getProgramAccountsV2` on Helius lists every token account for the coin, 10,000 at a time. Only the 8-byte balance is downloaded.
-2. DEX Screener gives the price from the coin's deepest pool.
+2. DEX Screener gives the price. Only pools holding SOL or dollars are trusted, and the one with the most wins, so a fake pool can't set it.
 3. The 20 biggest accounts are checked. If no person could sign for the owner (it's off the ed25519 curve), it's a pool, launch curve or locker, and it's left out.
 4. The rest is sorted and counted in your browser. `count.js` is all of the maths, with no page or network code in it.
 
@@ -31,7 +31,7 @@ A coin page says "10,000 holders." That counts every wallet with anything in it,
 - Who owns a wallet. One person can use fifty of them.
 - Why a wallet is small. Some ghosts are real people whose bag died, or who got an airdrop.
 - Anything about intent. Same-size bags can come from an airdrop, a bundle or a holder bot.
-- Every last wallet of a giant coin. It stops after about 400,000 accounts and says so.
+- Every last wallet of a giant coin. It stops after about 1,000,000 accounts and says so.
 - A wallet with two accounts for the same coin counts twice. That's rare.
 
 ## Run it

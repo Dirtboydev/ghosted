@@ -46,3 +46,11 @@ test('bag tags round down', async () => {
 });
 test('reads your bag', () => assert.deepEqual(['50', '$1,200', '2.5k', '.5', '1m', '', 'abc', '-5', '0', '5 sol'].map(C.readBag), [50, 1200, 2500, 0.5, 1e6, null, null, null, null, null]));
 test('verdicts', () => assert.deepEqual([0, 0.249, 0.25, 0.5, 0.75, 1].map(C.verdict), ['is mostly real', 'is mostly real', 'has a few ghosts', 'is haunted', 'is a ghost town', 'is a ghost town']));
+test('a made-up pool cannot set the price', () => {
+  // Real numbers from $CATE on Dec 31, 2026: a pool against a worthless coin claimed $335 and $20.7M of liquidity.
+  const m = 'cate', SOL = 'So11111111111111111111111111111111111111112', pool = (q, priceUsd, priceNative, quote, usd) => ({ baseToken: { address: m }, quoteToken: { address: q }, priceUsd, priceNative, liquidity: { quote, usd } });
+  const real = pool(SOL, '0.01669', '0.0002772', 9817.8, 1184766), fake = pool('milk', '335.035', '15.7705', 262184, 20698314), dead = pool(SOL, '0.00001745', '0.000000285', 17.2, 1053);
+  assert.equal(C.pickPair([fake, dead, real], m), real);
+  assert.equal(C.pickPair([fake, pool('a', '0.0164', '1', 1, 1), pool('b', '0.0165', '1', 1, 1)], m).priceUsd, '0.0165');
+  assert.equal(C.pickPair([{ ...real, liquidity: undefined }], m).priceUsd, '0.01669'); assert.equal(C.pickPair([], m), null); assert.equal(C.pickPair(null, m), null);
+});
