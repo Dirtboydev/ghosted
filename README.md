@@ -10,6 +10,7 @@ A coin page says "10,000 holders." That counts every wallet with anything in it,
 
 ## What you get
 
+- A plain verdict: mostly real, a few ghosts (25%+), haunted (50%+) or a ghost town (75%+)
 - The share of holders that are ghosts, in one big number
 - A crowd of 100 holders, each showing what its bag is worth, picked evenly from the smallest bag to the biggest
 - Your own line for what counts as a ghost, from 10¢ to $1K

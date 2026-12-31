@@ -28,7 +28,7 @@
 </div>
 <main>
   <section class="tally">
-    <p class="big"><strong id="share">0%</strong><span id="line1"></span></p>
+    <p class="big"><b id="verdict"></b><strong id="share">0%</strong><span id="line1"></span></p>
     <dl class="pair"><div><dt>Holders it shows</dt><dd id="all"></dd></div><div><dt id="line2"></dt><dd id="real"></dd></div></dl>
   </section>
   <section class="crowd"><p id="each"></p><canvas id="crowd" role="img"></canvas>
@@ -46,6 +46,7 @@
   <li>Ghosted reads every wallet that holds the coin straight from Solana, and prices each bag at the coin’s deepest trading pool on DEX Screener.</li>
   <li>Pools, launch curves and lockers aren’t people, so the biggest ones are taken out. Empty wallets aren’t counted as holders.</li>
   <li>A ghost is only a wallet with less in it than the line you pick. Some are real people whose bag died, or who got an airdrop.</li>
+  <li>Under 25% ghosts is mostly real, 25% and up has a few ghosts, 50% and up is haunted, and 75% and up is a ghost town. That always means under $1, and it’s the same for every coin.</li>
   <li>It can’t see who owns a wallet. One person can hold a coin in fifty wallets, and each one counts.</li>
   <li>Same-size bags are ten or more wallets holding the exact same amount. That can be an airdrop, a bundle or a holder bot. It isn’t proof of any of them.</li></ul></details>
   <p>This isn’t financial advice.</p></footer>

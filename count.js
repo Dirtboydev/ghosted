@@ -74,6 +74,8 @@ export function readBag(text) {
   const m = String(text).trim().toLowerCase().match(/^\$?\s*(\d[\d,]*\.?\d*|\.\d+)\s*([km]?)$/); if (!m) return null;
   const n = parseFloat(m[1].replace(/,/g, '')) * ({ k: 1e3, m: 1e6 }[m[2]] || 1); return n > 0 ? n : null;
 }
+// The line people repeat. Same cut-offs for every coin.
+export const verdict = (share) => share >= 0.75 ? 'is a ghost town' : share >= 0.5 ? 'is haunted' : share >= 0.25 ? 'has a few ghosts' : 'is mostly real';
 export const whole = (n) => Math.round(n).toLocaleString('en-US');
 export function money(n) {
   if (!(n > 0)) return '$0';

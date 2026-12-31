@@ -45,3 +45,4 @@ test('bag tags round down', async () => {
   assert.deepEqual([0.004, 0.29, 0.999, 1, 9.99, 340.7, 1250, 12500, 2.55e6].map(tagText), ['0¢', '29¢', '99¢', '$1', '$9', '$340', '$1.2K', '$12K', '$2.5M']);
 });
 test('reads your bag', () => assert.deepEqual(['50', '$1,200', '2.5k', '.5', '1m', '', 'abc', '-5', '0', '5 sol'].map(C.readBag), [50, 1200, 2500, 0.5, 1e6, null, null, null, null, null]));
+test('verdicts', () => assert.deepEqual([0, 0.249, 0.25, 0.5, 0.75, 1].map(C.verdict), ['is mostly real', 'is mostly real', 'has a few ghosts', 'is haunted', 'is a ghost town', 'is a ghost town']));

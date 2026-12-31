@@ -1,5 +1,5 @@
 import * as C from './count.js?v=5';
-import { crowd, ghost, person, spots, tagText } from './crowd.js?v=5';
+import { crowd, ghost, tagText } from './crowd.js?v=5';
 import { hero } from './hero.js?v=5';
 import { HELIUS_KEY } from './config.js';
 
@@ -66,11 +66,14 @@ function sample() {
 
 /* ---------- the words ---------- */
 const NAMES = { 0.1: '10¢', 1: '$1', 10: '$10', 100: '$100', 1000: '$1K' }, has = () => NAMES[line];
+// The verdict only ever means under $1. Any other line just states the number.
+const says = () => { const x = now.people.at(line); return line === 1 ? C.verdict(x.share) : `has ${C.percent(x.share)} under ${has()}`; };
 function numbers(k = 1) { const x = now.people.at(line); $('share').textContent = C.percent(k === 1 ? x.share : Math.round(x.share * k * 100) / 100); }
 function words() {
   const p = now.people, x = p.at(line), n = p.crowd(line), plus = now.cut ? '+' : '';
   $('what').textContent = `A ghost is a wallet with less than ${has()} of the coin in it. It still gets counted as a holder.`;
   $('line1').textContent = `of ${now.label} holders are ghosts` + (now.demo ? '. This coin is made up.' : '');
+  $('verdict').textContent = `${now.label} ${says()}`;
   $('all').textContent = C.whole(p.total) + plus; $('line2').textContent = `With ${has()} or more`; $('real').textContent = C.whole(x.real) + plus;
   $('each').textContent = `If ${now.label} had 100 holders, and what each bag is worth:`;
   $('crowd').setAttribute('aria-label', `A crowd of 100 holders. ${n} are ghosts and ${100 - n} have ${has()} or more.`);
@@ -102,14 +105,19 @@ function drawList() {
 }
 function card() {
   if (now.demo) return;
-  const cv = $('card'), g = cv.getContext('2d'), p = now.people, x = p.at(line), n = p.crowd(line), INK = '#17193a', big = (s) => { g.font = `800 ${s}px "Bricolage Grotesque",system-ui,sans-serif`; }, small = (s, w = 700) => { g.font = `${w} ${s}px "Hanken Grotesk",system-ui,sans-serif`; };
-  g.fillStyle = '#ccd2ef'; g.fillRect(0, 0, 1200, 675); g.textBaseline = 'alphabetic'; g.fillStyle = INK;
-  const share = C.percent(x.share); let s = 190; g.textAlign = 'left'; do big(s); while (g.measureText(share).width > 640 && --s > 60); g.fillText(share, 44, 190); small(34); g.fillText(`of ${now.label} holders are ghosts`, 52, 242);
-  g.textAlign = 'right'; small(24); g.fillText('Holders it shows', 1148, 72); g.fillText(`With ${has()} or more`, 1148, 172); big(52); g.fillText(C.whole(p.total) + (now.cut ? '+' : ''), 1148, 124); g.fillText(C.whole(x.real) + (now.cut ? '+' : ''), 1148, 224);
-  const place = spots(1108, 320, 20); g.save(); g.translate(46, 278); g.textAlign = 'center'; small(14);
-  p.hundred.forEach((bag, i) => { const q = place.at(i), w = Math.sin(i * 5.3); if (i < n) ghost(g, q.x + w * 3, q.y, place.size, { sway: i, look: w, tilt: w * 0.12 }); else person(g, q.x, q.y, place.size); g.fillStyle = INK; g.fillText(tagText(bag), q.x, q.tagY); }); g.restore();
-  g.fillStyle = INK; small(20); g.textAlign = 'left'; g.fillText(now.at.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC, ' + C.money(now.cap) + ' market cap', 52, 648); g.textAlign = 'right'; g.fillText('dirtboydev.github.io/ghosted', 1148, 648);
-  cv.setAttribute('aria-label', `${share} of ${now.label} holders are ghosts. ${C.whole(x.real)} of ${C.whole(p.total)} have ${has()} or more.`);
+  const cv = $('card'), g = cv.getContext('2d'), p = now.people, x = p.at(line), INK = '#17193a', plus = now.cut ? '+' : '', share = C.percent(x.share);
+  const big = (s) => { g.font = `800 ${s}px "Bricolage Grotesque",system-ui,sans-serif`; g.letterSpacing = -s * 0.035 + 'px'; }, small = (s) => { g.font = `700 ${s}px "Hanken Grotesk",system-ui,sans-serif`; g.letterSpacing = '0px'; };
+  const fit = (text, s, room) => { do big(s); while (g.measureText(text).width > room && --s > 30); return s; };
+  g.fillStyle = '#ff4a26'; g.fillRect(0, 0, 1200, 675); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  // The more ghosts the coin has, the bigger he gets.
+  const s = 190 + 430 * x.share; ghost(g, 925, Math.max(662 - s * 0.36, 70 + s * 0.5), s, { sway: 1.2, look: -0.35, tilt: -0.05 });
+  const spots5 = [[640, 520, 3], [1140, 120, 1], [690, 110, 2], [600, 330, 8]]; spots5.slice(0, Math.round(x.share * 4)).forEach(([a, b, k]) => { ghost(g, a, b, 66, { sway: k, look: Math.sin(k), tilt: Math.sin(k * 2) * 0.15 }); g.fillStyle = INK; small(19); g.textAlign = 'center'; g.fillText(tagText(p.hundred[Math.min(p.crowd(line) - 1, k * 9)] || 0), a, b + 56); g.textAlign = 'left'; });
+  g.fillStyle = INK; const line1 = says(), one = line === 1 ? line1.lastIndexOf(' ') : line1.indexOf(' under'), rows = [now.label, line1.slice(0, one), line1.slice(one + 1)]; if (rows[1].length < 3) rows.splice(1, 2, line1);
+  let y = 60; rows.forEach((t, i) => { const h = fit(t, rows.length === 3 ? 112 : 128, 540); y += h * (i ? 0.92 : 0.7); g.fillText(t, 50, y); });
+  big(76); g.fillText(share, 50, 512); const w = g.measureText(share).width; small(27); g.fillText('of holders have', 66 + w, 478); g.fillText(`less than ${has()} in it`, 66 + w, 510);
+  small(24); g.fillText(`${C.whole(x.real)}${plus} of ${C.whole(p.total)}${plus} have ${has()} or more`, 54, 560);
+  small(19); g.fillText('dirtboydev.github.io/ghosted', 54, 632); const url = g.measureText('dirtboydev.github.io/ghosted').width; g.font = '500 19px "Hanken Grotesk",system-ui,sans-serif'; g.fillText(now.at.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }), 74 + url, 632);
+  cv.setAttribute('aria-label', `${now.label} ${line1}. ${share} of holders have less than ${has()} in it. ${C.whole(x.real)} of ${C.whole(p.total)} have more.`);
 }
 const address = () => { const u = new URL(location.href.split(/[?#]/)[0]); u.searchParams.set('coin', now.mint); if (line !== 1) u.searchParams.set('line', line); return u.href; };
 function setLine(v) { if (v === line && $('lines').querySelector('[aria-pressed=true]')) return; line = v; air.line(now.people.crowd(v)); words(); mine(); card(); if (!now.demo) history.replaceState(null, '', address()); }
@@ -131,7 +139,7 @@ $('clear').addEventListener('click', () => { list = []; saveList(); drawList(); 
 $('coin').addEventListener('paste', () => setTimeout(() => { if (C.findAddress($('coin').value)) { $('coin').blur(); run($('coin').value); } }));
 $('form').addEventListener('submit', (e) => { e.preventDefault(); $('coin').blur(); run($('coin').value); });
 document.querySelectorAll('[data-coin]').forEach((b) => b.addEventListener('click', () => { $('coin').value = b.dataset.coin; run(b.dataset.coin); }));
-$('post').addEventListener('click', () => { const p = now.people, x = p.at(line); open('https://x.com/intent/post?' + new URLSearchParams({ text: `${C.percent(x.share)} of ${now.label} holders are ghosts\n\nit shows ${C.whole(p.total)}. ${C.whole(x.real)} have ${has()} or more in it`, url: address() }), '_blank', 'noopener'); });
+$('post').addEventListener('click', () => { const p = now.people, x = p.at(line); open('https://x.com/intent/post?' + new URLSearchParams({ text: `${now.label} ${says()}\n\n${C.percent(x.share)} of holders have less than ${has()} in it. it shows ${C.whole(p.total)}. ${C.whole(x.real)} have ${has()} or more in it`, url: address() }), '_blank', 'noopener'); });
 $('save').addEventListener('click', () => $('card').toBlob(async (blob) => {
   const file = new File([blob], 'ghosted-' + (now.symbol || 'coin').toLowerCase().replace(/[^a-z0-9]/g, '') + '.png', { type: 'image/png' });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
