@@ -1,5 +1,5 @@
-import * as C from './count.js?v=1';
-import { sky, ghost } from './sky.js?v=1';
+import * as C from './count.js?v=2';
+import { sky, ghost } from './sky.js?v=2';
 import { HELIUS_KEY } from './config.js';
 
 const $ = (id) => document.getElementById(id);

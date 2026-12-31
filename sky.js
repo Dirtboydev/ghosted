@@ -1,6 +1,6 @@
 // The chart and the ghosts. Each block is a group of holders. When its bag falls under
 // the line it turns into a ghost, leaves the chart and drifts across the page.
-import { blocks, whole, EDGES } from './count.js?v=1';
+import { blocks, whole, EDGES } from './count.js?v=2';
 const INK = '#17193a', LINE = '#ff4a26', NAMES = ['1¢', '10¢', '$1', '$10', '$100', '$1K', '$10K'];
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const mix = (a, b, t) => a + (b - a) * t, smooth = (x) => x * x * (3 - 2 * x);
@@ -11,7 +11,16 @@ export function ghost(g, x, y, s, { alpha = 1, sway = 0, look = 0, fill = '#fff'
   // The hem ripples as it flies.
   for (let k = 0; k < 3; k++) { const x0 = w - (k * 2 * w) / 3, x1 = x0 - (2 * w) / 3; g.quadraticCurveTo((x0 + x1) / 2, h * (0.52 + 0.2 * Math.sin(sway + k * 1.7)) , x1, h * (0.86 + 0.1 * Math.sin(sway + k * 2.1))); }
   g.closePath(); g.fillStyle = fill; g.fill();
-  if (s > 9) { g.fillStyle = eyes; for (const e of [-1, 1]) { g.beginPath(); g.ellipse(e * w * 0.36 + look * w * 0.2, -h * 0.2, w * 0.15, w * 0.22, 0, 0, 7); g.fill(); } }
+  if (s > 9) { g.fillStyle = eyes; const f = look * w * 0.16, face = s > 20;
+    for (const e of face ? [-1] : [-1, 1]) { g.beginPath(); g.ellipse(e * w * 0.36 + f, -h * 0.24, w * 0.15, w * 0.22, 0, 0, 7); g.fill(); }
+    // Bigger ghosts wink and stick their tongue out.
+    if (face) {
+      g.lineCap = 'round'; g.strokeStyle = eyes; g.lineWidth = w * 0.1;
+      g.beginPath(); g.moveTo(w * 0.2 + f, -h * 0.2); g.quadraticCurveTo(w * 0.38 + f, -h * 0.36, w * 0.56 + f, -h * 0.2); g.stroke();
+      g.fillStyle = LINE; g.beginPath(); g.roundRect(w * 0.0 + f, h * 0.09, w * 0.27, w * 0.42, [0, 0, w * 0.135, w * 0.135]); g.fill();
+      g.beginPath(); g.moveTo(-w * 0.24 + f, h * 0.05); g.quadraticCurveTo(w * 0.06 + f, h * 0.15, w * 0.36 + f, h * 0.03); g.stroke();
+    }
+  }
   g.restore();
 }
 
