@@ -1,0 +1,44 @@
+<p align="center"><img src="icon.svg" width="120" alt="A small white ghost"></p>
+
+# Ghosted
+
+Paste a Solana coin and see how many of its holders have real money in it.
+
+**https://dirtboydev.github.io/ghosted/**
+
+A coin page says "10,000 holders." That counts every wallet with anything in it, even a fraction of a cent. Ghosted reads all of them, prices every bag, and shows you how many are left once the ghosts are gone. No wallet connect, no sign-up, no server.
+
+## What you get
+
+- Holders with real money, next to the number everyone quotes
+- Every holder on one chart, sorted by bag size
+- A line you can drag, from 10¢ to $1K, to decide what counts as a ghost
+- The middle holder's bag, market cap per real holder, and what the top 10 wallets hold
+- Wallets holding the exact same amount
+- A picture and a link for any coin
+
+## How it works
+
+1. `getProgramAccountsV2` on Helius lists every token account for the coin, 10,000 at a time. Only the 8-byte balance is downloaded.
+2. DEX Screener gives the price from the coin's deepest pool.
+3. The 20 biggest accounts are checked. If no person could sign for the owner (it's off the ed25519 curve), it's a pool, launch curve or locker, and it's left out.
+4. The rest is sorted and counted in your browser. `count.js` is all of the maths, with no page or network code in it.
+
+## What it can't tell you
+
+- Who owns a wallet. One person can use fifty of them.
+- Why a wallet is small. Some ghosts are real people whose bag died, or who got an airdrop.
+- Anything about intent. Same-size bags can come from an airdrop, a bundle or a holder bot.
+- Every last wallet of a giant coin. It stops after about 400,000 accounts and says so.
+- A wallet with two accounts for the same coin counts twice. That's rare.
+
+## Run it
+
+```
+python3 -m http.server     # then open localhost:8000
+node --test                # the tests
+```
+
+`config.js` holds a Helius key that only works on the site above. To run your own copy, use your own free key and lock it to your domain.
+
+Not financial advice.

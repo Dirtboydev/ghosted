@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ghosted: how many holders are really there?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Paste a Solana coin and see how many of its holders have real money in it. Every wallet counted, straight from the chain.">
+<meta property="og:title" content="Count the ghosts.">
+<meta property="og:description" content="Paste a Solana coin and see how many of its holders have real money in it. Free, no wallet connect.">
+<meta property="og:image" content="https://dirtboydev.github.io/ghosted/card.png?v=1">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' blob: data:;connect-src https://mainnet.helius-rpc.com https://api.dexscreener.com;base-uri 'none';form-action 'none'">
+<meta name="theme-color" content="#ccd2ef">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Hanken+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="hero" id="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <header><img src="logo.svg" width="34" height="34" alt=""><b>Ghosted</b><a href="https://github.com/Dirtboydev/ghosted">Code</a></header>
+  <main>
+    <section class="top">
+      <div><h1>Count the ghosts.</h1><p>Every coin brags about holders. Paste one and see how many have real money in it.</p></div>
+      <form id="form"><label for="coin">Coin address</label>
+        <div class="bar"><input id="coin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Contract address or link"><button id="go">Count</button></div>
+        <p id="status" role="status"></p>
+        <div class="try" id="try"><span>Try one</span><button type="button" data-coin="Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump">CATE</button><button type="button" data-coin="8LfGm2V7n27JRxdNuJsWoWJxHCwtDGZUxU3SU1wpump">2027</button><button type="button" data-coin="9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump">Fartcoin</button></div></form>
+    </section>
+    <section class="tally" aria-live="off">
+      <p class="big"><strong id="real">0</strong><span id="line1"></span></p>
+      <p class="side"><b id="ghosts">0</b><span id="line2"></span></p>
+    </section>
+    <section class="market" aria-label="Holders by bag size">
+      <div id="chart" role="img" aria-label="Holders by bag size"></div>
+      <div class="under"><p id="each"></p>
+        <div class="lines" role="group" aria-label="A ghost has less than"><span>A ghost has less than</span><div id="lines"></div></div></div>
+    </section>
+  </main>
+</div>
+<section class="facts"><dl id="facts"></dl></section>
+<section class="share" id="share" hidden>
+  <canvas id="card" width="1200" height="675" role="img"></canvas>
+  <div class="acts"><button id="post">Post it on X</button><button id="save">Save picture</button><button id="copy">Copy link</button></div>
+</section>
+<footer><details><summary>How it counts, and what it can’t tell you</summary><ul>
+  <li>Ghosted reads every wallet that holds the coin straight from Solana, and prices each bag at the coin’s deepest trading pool on DEX Screener.</li>
+  <li>Pools, launch curves and lockers aren’t people, so the biggest ones are taken out. Empty wallets aren’t counted as holders.</li>
+  <li>A ghost is only a wallet with less in it than the line you pick. Some are real people whose bag died, or who got an airdrop.</li>
+  <li>It can’t see who owns a wallet. One person can hold a coin in fifty wallets, and each one counts.</li>
+  <li>Same-size bags are ten or more wallets holding the exact same amount. That can be an airdrop, a bundle or a holder bot. It isn’t proof of any of them.</li></ul></details>
+  <p>This isn’t financial advice.</p></footer>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
