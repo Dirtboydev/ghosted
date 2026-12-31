@@ -4,7 +4,7 @@ body{margin:0;background:var(--sky);color:var(--ink);font:500 17px/1.45 "Hanken 
 [hidden]{display:none!important}
 header,main,.facts,.share,.list,footer{max-width:1240px;margin-inline:auto;padding-inline:max(20px,3vw)}
 header{display:flex;align-items:center;gap:10px;padding-block:20px}header b{font:800 22px/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em}
-a{color:inherit;text-underline-offset:4px}header a{margin-left:auto;padding:10px 0;font-weight:700}
+a{color:inherit;text-underline-offset:4px}header nav{margin-left:auto;display:flex;gap:6px}header a{padding:10px 8px;font-weight:700}header a:last-child{margin-right:-8px}
 h1{font:800 clamp(54px,7vw,100px)/.9 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.045em;margin:0;text-wrap:balance}
 .hero{position:relative;overflow:hidden;background:var(--line);min-height:clamp(600px,80vh,760px)}#ghost{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}.hero header,.top{position:relative;pointer-events:none}.hero a,.hero form>*{pointer-events:auto}.hero :focus-visible{outline-color:var(--ink)}
 .top{max-width:1240px;margin-inline:auto;padding:clamp(20px,5vh,56px) max(20px,3vw) 40px}.top>div,.top form{max-width:min(600px,50%)}.top>div p{margin:18px 0 26px;font-size:20px;font-weight:700;max-width:26em;text-wrap:pretty}
