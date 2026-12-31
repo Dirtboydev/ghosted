@@ -3,8 +3,6 @@
 export const TOKEN = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 export const TOKEN_2022 = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 export const LINES = [0.1, 1, 10, 100, 1000];
-// Bag sizes on the chart. Each column is ten times the one before it.
-export const EDGES = [0.01, 0.1, 1, 10, 100, 1000, 10000];
 
 const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 export function decode58(s) {
@@ -65,21 +63,17 @@ export function census(pages, { decimals, price, supply, pools = [], top = null 
     total, worth, empty: raw.findIndex((a) => a > 0) < 0 ? n : raw.findIndex((a) => a > 0), twins,
     middle: total ? worth[total >> 1] : 0, top: top ?? (supply ? ten / supply : 0),
     at: (line) => { const ghosts = under(line); return { ghosts, real: total - ghosts, share: total ? ghosts / total : 0 }; },
-    columns: [0, ...EDGES].map((from, i) => under(EDGES[i] ?? Infinity) - under(from)),
+    // 100 holders picked evenly from the smallest bag to the biggest, and how many of them are ghosts.
+    hundred: total ? Array.from({ length: 100 }, (_, i) => worth[Math.min(total - 1, Math.floor(((i + 0.5) / 100) * total))]) : [],
+    crowd: (line) => { const g = under(line); return g === 0 ? 0 : g === total ? 100 : Math.min(99, Math.max(1, Math.round((g / total) * 100))); },
   };
 }
 
-// Shares the blocks out between columns. A column with anyone in it always gets at least one block.
-export function blocks(columns, max = 420) {
-  const total = columns.reduce((a, b) => a + b, 0); if (!total) return { counts: columns.map(() => 0), each: 0 };
-  if (total <= max) return { counts: [...columns], each: 1 };
-  const exact = columns.map((c) => (c / total) * max), counts = exact.map((x, i) => (columns[i] ? Math.max(1, Math.floor(x)) : 0));
-  const order = exact.map((x, i) => [x - Math.floor(x), i]).filter(([, i]) => exact[i] >= 1).sort((a, b) => b[0] - a[0]);
-  let left = max - counts.reduce((a, b) => a + b, 0);
-  for (const [, i] of order) { if (left <= 0) break; counts[i]++; left--; }
-  return { counts, each: total / max };
+// Reads "$50", "1,200" or "2.5k". Anything else is null.
+export function readBag(text) {
+  const m = String(text).trim().toLowerCase().match(/^\$?\s*(\d[\d,]*\.?\d*|\.\d+)\s*([km]?)$/); if (!m) return null;
+  const n = parseFloat(m[1].replace(/,/g, '')) * ({ k: 1e3, m: 1e6 }[m[2]] || 1); return n > 0 ? n : null;
 }
-
 export const whole = (n) => Math.round(n).toLocaleString('en-US');
 export function money(n) {
   if (!(n > 0)) return '$0';

@@ -2,7 +2,7 @@
 
 # Ghosted
 
-Paste a Solana coin and see how many of its holders have real money in it.
+Paste a Solana coin and see how many of its holders are ghosts: wallets with less than $1 of it.
 
 **https://dirtboydev.github.io/ghosted/**
 
@@ -10,11 +10,12 @@ A coin page says "10,000 holders." That counts every wallet with anything in it,
 
 ## What you get
 
-- Holders with real money, next to the number everyone quotes
-- Every holder on one chart, sorted by bag size
-- A line you can drag, from 10¢ to $1K, to decide what counts as a ghost
-- The middle holder's bag, market cap per real holder, and what the top 10 wallets hold
-- Wallets holding the exact same amount
+- The share of holders that are ghosts, in one big number
+- A crowd of 100 holders, each showing what its bag is worth, picked evenly from the smallest bag to the biggest
+- Your own line for what counts as a ghost, from 10¢ to $1K
+- Where your own bag ranks. Type a dollar amount, no wallet needed
+- A list of the coins you've counted, side by side, saved on your device
+- The middle holder's bag, market cap per real holder, what the top 10 wallets hold, and wallets holding the exact same amount
 - A picture and a link for any coin
 
 ## How it works
