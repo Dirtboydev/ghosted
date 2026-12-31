@@ -5,15 +5,17 @@ body{margin:0;background:var(--sky);color:var(--ink);font:500 17px/1.45 "Hanken 
 header,main,.facts,.share,.list,footer{max-width:1240px;margin-inline:auto;padding-inline:max(20px,3vw)}
 header{display:flex;align-items:center;gap:10px;padding-block:20px}header b{font:800 22px/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em}
 a{color:inherit;text-underline-offset:4px}header a{margin-left:auto;padding:10px 0;font-weight:700}
-h1{font:800 clamp(38px,4.2vw,54px)/.98 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.035em;margin:0;text-wrap:balance}
-.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px 5vw;padding-block:14px 0}.top>div p{margin:14px 0 0;font-size:19px;max-width:30em;text-wrap:pretty}
+h1{font:800 clamp(54px,7vw,100px)/.9 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.045em;margin:0;text-wrap:balance}
+.hero{position:relative;overflow:hidden;background:var(--line);min-height:clamp(600px,80vh,760px)}#ghost{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}.hero header,.top{position:relative;pointer-events:none}.hero a,.hero form>*{pointer-events:auto}.hero :focus-visible{outline-color:var(--ink)}
+.top{max-width:1240px;margin-inline:auto;padding:clamp(20px,5vh,56px) max(20px,3vw) 40px}.top>div,.top form{max-width:min(600px,50%)}.top>div p{margin:18px 0 26px;font-size:20px;font-weight:700;max-width:26em;text-wrap:pretty}
 label{display:block;font-weight:700}.bar{display:flex;gap:8px;margin-top:8px}
 input{min-width:0;flex:1;font:inherit;color:var(--ink);background:#fff;border:0;border-radius:12px;padding:15px 16px}input::placeholder{color:#62658a}
 button{font:700 16px/1.2 "Hanken Grotesk",system-ui,sans-serif;border:0;border-radius:12px;padding:16px 22px;cursor:pointer;background:var(--ink);color:#fff;white-space:nowrap}
 button:active{transform:translateY(1px)}button:disabled{opacity:.6;cursor:wait}:focus-visible{outline:3px solid var(--line);outline-offset:3px}
-.try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.try button,.lines button{background:#ffffff80;color:var(--ink);padding:13px 16px}
+.try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.lines button{background:#ffffff80;color:var(--ink);padding:13px 16px}
+.try button{background:#fff;color:var(--ink);padding:13px 16px}.try span{font-weight:700}
 #status{margin:8px 0 0;min-height:1.45em}#status:empty{display:none}#status.bad{background:var(--ink);color:#fff;padding:10px 14px;border-radius:12px}
-.tally{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 40px;margin-top:20px}.tally p{margin:0}
+.tally{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 40px;margin-top:40px;scroll-margin-top:24px}.tally p{margin:0}
 .big strong{display:block;font:800 clamp(76px,9.5vw,120px)/.84 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.03em}.big span{display:block;margin-top:14px;font-size:24px;font-weight:700;text-wrap:balance}
 .tally .pair{display:flex;gap:40px;border:0;text-align:right}.tally .pair div{border:0;padding:0}.tally .pair dd{font-size:clamp(28px,3.4vw,44px)}
 .crowd{margin-top:22px}.crowd p{margin:0 0 6px;font-weight:700}#crowd{display:block;width:100%;height:372px}
@@ -22,5 +24,6 @@ button:active{transform:translateY(1px)}button:disabled{opacity:.6;cursor:wait}:
 .share{padding-block:14px 40px}#card{display:block;width:100%;max-width:860px;height:auto;border-radius:14px;border:2px solid var(--soft)}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts button+button{background:#ffffff80;color:var(--ink)}
 .list{padding-block:10px 40px}h2{font:800 32px/1.1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.03em;margin:0}.list p{margin:8px 0 14px}table{width:100%;border-collapse:collapse;border-top:2px solid var(--ink)}th{font-weight:500;text-align:right;padding:12px 0 8px 12px;vertical-align:bottom}td{text-align:right;font-weight:700;padding:4px 0 4px 12px;border-bottom:1px solid var(--soft)}th:first-child,td:first-child{text-align:left;padding-left:0}td button{background:none;color:inherit;padding:14px 0;text-decoration:underline;text-underline-offset:4px;font-size:17px;max-width:9em;overflow:hidden;text-overflow:ellipsis}#clear{background:#ffffff80;color:var(--ink);margin-top:14px}
 footer{padding-block:20px 44px}summary{cursor:pointer;font-weight:700;padding:10px 0}footer ul{padding-left:20px;max-width:70ch}footer li{margin:9px 0}footer p{margin:12px 0 0}
-@media(max-width:759px){.wide{display:none}.mine{width:100%}header{padding-block:12px}h1{font-size:36px}.top{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:2px}.top>div p{font-size:17px;margin-top:10px}.tally{margin-top:26px;display:block}.big span{font-size:20px;margin-top:10px}.tally .pair{text-align:left;margin-top:18px;gap:0}.tally .pair div{flex:1}.crowd{margin-top:24px}#crowd{height:560px}#lines,.lines{width:100%}.lines button{flex:1;padding-inline:4px}dl{grid-template-columns:1fr 1fr}dd{font-size:25px}}
+@media(max-width:759px){.wide{display:none}.mine{width:100%}header{padding-block:12px}.tally{margin-top:26px;display:block}.big span{font-size:20px;margin-top:10px}.tally .pair{text-align:left;margin-top:18px;gap:0}.tally .pair div{flex:1}.crowd{margin-top:24px}#crowd{height:560px}#lines,.lines{width:100%}.lines button{flex:1;padding-inline:4px}dl{grid-template-columns:1fr 1fr}dd{font-size:25px}}
 @media(max-width:430px){.bar button{padding-inline:18px}}
+@media(max-width:859px){.hero{min-height:0}.top{padding-block:4px min(77vw,350px)}.top>div,.top form{max-width:none}h1{font-size:clamp(46px,14.2vw,84px)}.top>div p{font-size:17px;margin:14px 0 20px}}

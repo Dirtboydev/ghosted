@@ -3,19 +3,20 @@
 const INK = '#17193a', LINE = '#ff4a26';
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-export function ghost(g, x, y, s, { alpha = 1, sway = 0, look = 0, fill = '#fff', eyes = INK, tilt = 0 } = {}) {
+export function ghost(g, x, y, s, { alpha = 1, sway = 0, look = 0, fill = '#fff', eyes = INK, tilt = 0, lookY = 0, wink = true, tongue = 1 } = {}) {
   g.save(); g.globalAlpha *= alpha; g.translate(x, y); g.rotate(tilt); const w = s * 0.42, h = s * 0.5;
   g.beginPath(); g.moveTo(-w, h * 0.86); g.lineTo(-w, -h + w); g.arc(0, -h + w, w, Math.PI, 0); g.lineTo(w, h * 0.86);
   // The hem ripples as it flies.
   for (let k = 0; k < 3; k++) { const x0 = w - (k * 2 * w) / 3, x1 = x0 - (2 * w) / 3; g.quadraticCurveTo((x0 + x1) / 2, h * (0.52 + 0.2 * Math.sin(sway + k * 1.7)) , x1, h * (0.86 + 0.1 * Math.sin(sway + k * 2.1))); }
   g.closePath(); g.fillStyle = fill; g.fill();
   if (s > 9) { g.fillStyle = eyes; const f = look * w * 0.16, face = s > 20;
-    for (const e of face ? [-1] : [-1, 1]) { g.beginPath(); g.ellipse(e * w * 0.36 + f, -h * 0.24, w * 0.15, w * 0.22, 0, 0, 7); g.fill(); }
+    if (lookY) g.translate(0, lookY * h * 0.09);
+    for (const e of face && wink ? [-1] : [-1, 1]) { g.beginPath(); g.ellipse(e * w * 0.36 + f, -h * 0.24, w * 0.15, w * 0.22, 0, 0, 7); g.fill(); }
     // Bigger ghosts wink and stick their tongue out.
     if (face) {
       g.lineCap = 'round'; g.strokeStyle = eyes; g.lineWidth = w * 0.1;
-      g.beginPath(); g.moveTo(w * 0.2 + f, -h * 0.2); g.quadraticCurveTo(w * 0.38 + f, -h * 0.36, w * 0.56 + f, -h * 0.2); g.stroke();
-      g.fillStyle = LINE; g.beginPath(); g.roundRect(w * 0.0 + f, h * 0.09, w * 0.27, w * 0.42, [0, 0, w * 0.135, w * 0.135]); g.fill();
+      if (wink) { g.beginPath(); g.moveTo(w * 0.2 + f, -h * 0.2); g.quadraticCurveTo(w * 0.38 + f, -h * 0.36, w * 0.56 + f, -h * 0.2); g.stroke(); }
+      g.fillStyle = LINE; g.beginPath(); g.roundRect(w * 0.0 + f, h * 0.09, w * 0.27, w * 0.42 * tongue, [0, 0, w * 0.135, w * 0.135]); g.fill();
       g.beginPath(); g.moveTo(-w * 0.24 + f, h * 0.05); g.quadraticCurveTo(w * 0.06 + f, h * 0.15, w * 0.36 + f, h * 0.03); g.stroke();
     }
   }
@@ -43,9 +44,11 @@ export function crowd(canvas) {
     const d = Math.min(2, devicePixelRatio || 1), r = canvas.getBoundingClientRect(); if (!r.width) return; W = r.width; H = r.height;
     const pw = Math.round(W * d), ph = Math.round(H * d); if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; } g.setTransform(d, 0, 0, d, 0, 0);
   }
+  // Moves the count along, drawn or not.
+  function skip(dt, still) { hold = Math.max(0, hold - dt); if (still) front = ghosts; else if (!hold) front += Math.sign(ghosts - front) * Math.min(Math.abs(ghosts - front), dt * 34); }
   function draw(now, dt, still) {
     if (!W || !bags.length) return; g.clearRect(0, 0, W, H); const s = spots(W, H, W < 700 ? 10 : 20), t = still ? 0 : now / 1000;
-    hold = Math.max(0, hold - dt); if (still) front = ghosts; else if (!hold) front += Math.sign(ghosts - front) * Math.min(Math.abs(ghosts - front), dt * 34); g.font = font(s.tag); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    skip(dt, still); g.font = font(s.tag); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     for (let i = 0; i < 100; i++) {
       const want = i < front ? 1 : 0;
       go[i] = still ? want : want ? Math.min(1, go[i] + dt * 3.2) : Math.max(0, go[i] - dt * 4);
@@ -56,5 +59,5 @@ export function crowd(canvas) {
       else { g.fillStyle = INK; g.fillText(tagText(bags[i]), p.x, p.tagY); }
     }
   }
-  return { layout, draw, set(list) { bags = list; go = new Float64Array(100); front = 0; hold = 0.8; }, line(n) { ghosts = n; }, you(i) { you = i; }, get done() { return ghosts ? front / ghosts : 1; } };
+  return { layout, draw, skip, set(list) { bags = list; go = new Float64Array(100); front = 0; hold = 0.8; }, line(n) { ghosts = n; }, you(i) { you = i; }, get done() { return ghosts ? front / ghosts : 1; } };
 }

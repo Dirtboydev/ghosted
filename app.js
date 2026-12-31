@@ -1,10 +1,11 @@
-import * as C from './count.js?v=4';
-import { crowd, ghost, person, spots, tagText } from './crowd.js?v=4';
+import * as C from './count.js?v=5';
+import { crowd, ghost, person, spots, tagText } from './crowd.js?v=5';
+import { hero } from './hero.js?v=5';
 import { HELIUS_KEY } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 const RPC = 'https://mainnet.helius-rpc.com/?api-key=' + encodeURIComponent((HELIUS_KEY || '').trim());
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches, air = crowd($('crowd'));
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, air = crowd($('crowd')), big = hero($('ghost'), still);
 const MOST = 400000, PAGE = 10000;
 let now = null, line = 1, turn = 0;
 class Problem extends Error {}
@@ -120,7 +121,7 @@ async function run(text) {
   try {
     const r = await count(text, (n) => { if (mine === turn) s.textContent = C.whole(n) + ' holders found so far…'; });
     if (mine !== turn) return; s.textContent = r.cut ? 'This coin is huge, so Ghosted stopped after ' + C.whole(r.seen) + ' wallets.' : ''; show(r); history.replaceState(null, '', address());
-    if (innerWidth < 760) document.querySelector('.tally').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+    document.querySelector('.tally').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
   } catch (e) { if (mine === turn) { s.className = 'bad'; s.textContent = e instanceof Problem ? e.message : 'Couldn’t read the chain. Check your connection and try again.'; } }
   finally { if (mine === turn) { $('go').disabled = false; $('try').hidden = false; } }
 }
@@ -139,5 +140,9 @@ $('save').addEventListener('click', () => $('card').toBlob(async (blob) => {
 $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(address()); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Couldn’t copy'; } setTimeout(() => { $('copy').textContent = 'Copy link'; }, 1800); });
 const q = new URLSearchParams(location.search), first = +q.get('line'); if (C.LINES.includes(first)) line = first;
 drawList(); air.layout(); show(sample()); new ResizeObserver(() => { air.layout(); air.draw(performance.now(), 0, still); words(); }).observe($('crowd')); document.fonts?.ready.then(() => { air.layout(); card(); });
-let last = performance.now(); function frame(t) { const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t; if (!document.hidden) { air.draw(t, dt, still); numbers(still ? 1 : air.done); } requestAnimationFrame(frame); } requestAnimationFrame(frame);
+new ResizeObserver(() => big.layout()).observe($('ghost')); document.fonts?.ready.then(() => big.layout());
+// The sample waits until someone scrolls to it.
+let started = still; new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) started = true; }, { threshold: 0.1 }).observe(document.querySelector('.tally'));
+let inView = true; new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { rootMargin: '80px' }).observe($('crowd'));
+let last = performance.now(); function frame(t) { const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t; if (!document.hidden) { big.draw(still ? 0 : dt); if (inView) air.draw(t, started ? dt : 0, still); else if (started) air.skip(dt); numbers(still ? 1 : air.done); } requestAnimationFrame(frame); } requestAnimationFrame(frame);
 if (q.get('coin')) { $('coin').value = q.get('coin'); run(q.get('coin')); }
